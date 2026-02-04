@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>门店业绩处理工具</title>
+    <style>
+        :root {
+            --primary: #007AFF; /* iOS Blue */
+            --bg: #F2F2F7;
+            --card-bg: #FFFFFF;
+            --text-main: #000000;
+            --text-sec: #8E8E93;
+            --error: #FF3B30;
+            --success: #34C759;
+            --radius: 12px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            padding: 16px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 24px;
+            margin-top: 10px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-sec);
+            margin-bottom: 8px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 100px;
+            border: 1px solid #E5E5EA;
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 14px;
+            font-family: inherit;
+            box-sizing: border-box;
+            background-color: #FAFAFA;
+            resize: none;
+            transition: border-color 0.2s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background-color: #FFF;
+        }
+
+        .btn-main {
+            display: block;
+            width: 100%;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 16px;
+            font-size: 17px;
+            font-weight: 600;
+            border-radius: var(--radius);
+            margin-bottom: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,122,255,0.3);
+            transition: transform 0.1s;
+        }
+
+        .btn-main:active {
+            transform: scale(0.98);
+        }
+
+        .result-section {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-box {
+            background: #1C1C1E; /* Dark mode style for code */
+            color: #FFF;
+            padding: 16px;
+            border-radius: 8px;
+            font-family: "SF Mono", "Menlo", monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            margin-bottom: 12px;
+            overflow-x: auto;
+        }
+
+        .btn-copy {
+            background-color: rgba(0,122,255,0.1);
+            color: var(--primary);
+            border: none;
+            padding: 10px 16px;
+            font-size: 15px;
+            font-weight: 500;
+            border-radius: 8px;
+            width: 100%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-copy:active {
+            background-color: rgba(0,122,255,0.2);
+        }
+
+        .error-msg {
+            color: var(--error);
+            font-size: 14px;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: rgba(255, 59, 48, 0.1);
+            border-radius: 8px;
+            display: none;
+        }
+
+        /* Tabs for Store Inputs */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+        
+        .tab {
+            padding: 8px 16px;
+            background: #E5E5EA;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-sec);
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .input-container {
+            display: none;
+        }
+        .input-container.active {
+            display: block;
+        }
+
+    </style>
+</head>
+<body>
+
+    <h1>业绩处理小助手</h1>
+
+    <div class="card">
+        <label>请输入各店数据：</label>
+        <div class="tabs" id="tabs">
+            <div class="tab active" onclick="switchTab('harmony')">和谐店</div>
+            <div class="tab" onclick="switchTab('haile')">海乐店</div>
+            <div class="tab" onclick="switchTab('nanya')">南亚店</div>
+            <div class="tab" onclick="switchTab('xingyao')">星耀店</div>
+        </div>
+
+        <div id="input-harmony" class="input-container active">
+            <textarea id="text-harmony" placeholder="粘贴和谐店数据..."></textarea>
+        </div>
+        <div id="input-haile" class="input-container">
+            <textarea id="text-haile" placeholder="粘贴海乐店数据..."></textarea>
+        </div>
+        <div id="input-nanya" class="input-container">
+            <textarea id="text-nanya" placeholder="粘贴南亚店数据..."></textarea>
+        </div>
+        <div id="input-xingyao" class="input-container">
+            <textarea id="text-xingyao" placeholder="粘贴星耀店数据..."></textarea>
+        </div>
+    </div>
+
+    <button class="btn-main" onclick="processData()">生成报表</button>
+
+    <div id="error-box" class="error-msg"></div>
+
+    <div id="result-section" class="result-section">
+        <div class="card">
+            <label>四店汇总 (和谐/海乐/南亚/星耀)</label>
+            <div class="result-box" id="result-full"></div>
+            <button class="btn-copy" onclick="copyText('result-full')">
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+                复制全部
+            </button>
+        </div>
+
+        <div class="card">
+            <label>两店汇总 (海乐/星耀)</label>
+            <div class="result-box" id="result-sub"></div>
+            <button class="btn-copy" onclick="copyText('result-sub')">
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+                复制两店
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(store) {
+            // Update Tabs
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Update Inputs
+            document.querySelectorAll('.input-container').forEach(c => c.classList.remove('active'));
+            document.getElementById('input-' + store).classList.add('active');
+        }
+
+        function parseAmount(labelPattern, text) {
+            // Regex to find label followed by number
+            // JS Regex literal
+            const regex = new RegExp(labelPattern + ".*?[\\:：]\\s*([\\d\\.]+)", "i");
+            const match = text.match(regex);
+            if (match) {
+                return parseFloat(match[1]);
+            }
+            return 0.0;
+        }
+
+        function extractDate(text) {
+            const match = text.match(/(\d{4}).*?(\d{1,2})[\.\s月-](\d{1,2})/);
+            if (match) {
+                return `${match[1]}-${match[2]}-${match[3]}`;
+            }
+            return null;
+        }
+
+        function processData() {
+            const stores = ['harmony', 'haile', 'nanya', 'xingyao'];
+            const labels = {
+                'harmony': '和谐店',
+                'haile': '海乐店',
+                'nanya': '南亚店',
+                'xingyao': '星耀店'
+            };
+
+            const rawData = {};
+            stores.forEach(key => {
+                rawData[labels[key]] = document.getElementById('text-' + key).value || "";
+            });
+
+            const parsedStores = {};
+            const dates = [];
+            let totalReceived = 0.0;
+            let haileXingyaoReceived = 0.0;
+            const validationErrors = [];
+
+            // Processing Loop
+            for (const [name, text] of Object.entries(rawData)) {
+                if (!text.trim()) continue; // Skip empty
+
+                // 1. Date Check
+                const date = extractDate(text);
+                if (date) {
+                    dates.push(date);
+                } else {
+                    validationErrors.push(`[${name}] 无法解析日期`);
+                }
+
+                // 2. Parse Amounts
+                const receivable = parseAmount('(?:应收|应收金额)', text);
+                const received = parseAmount('(?:实收|实收金额|纯收|纯收金额)', text);
+                const nonIncome = parseAmount('(?:非收入|非收入金额)', text);
+                const discount = parseAmount('(?:优惠|优惠金额)', text);
+
+                // 3. Math Validation
+                // Receivable - Received = Non_income + Discount
+                const diff = receivable - received;
+                const rightSide = nonIncome + discount;
+
+                if (Math.abs(diff - rightSide) > 0.05) {
+                    validationErrors.push(`[${name}] 数据有误: 应收(${receivable}) - 实收(${received}) != 非收入(${nonIncome}) + 优惠(${discount})`);
+                }
+
+                // Totals
+                totalReceived += received;
+                if (name === "海乐店" || name === "星耀店") {
+                    haileXingyaoReceived += received;
+                }
+
+                // 4. Formatting
+                let formattedText = text.trim();
+
+                if (name === "海乐店") {
+                    // Cutoff after "酒水：[Amount]"
+                    // Using s flag equivalent pattern [\s\S] for dotAll
+                    const match = formattedText.match(/([\s\S]*?酒水\s*[:：]\s*[\d\.]+)/i);
+                    if (match) {
+                        formattedText = match[1];
+                    }
+                }
+
+                if (name === "星耀店") {
+                    // Remove empty lines
+                    formattedText = formattedText.replace(/\n\s*\n/g, '\n');
+                }
+
+                parsedStores[name] = formattedText;
+            }
+
+            // Global Validations
+            const uniqueDates = [...new Set(dates)];
+            if (uniqueDates.length > 1) {
+                validationErrors.push(`日期不一致: ${uniqueDates.join(", ")}`);
+            }
+
+            const errorBox = document.getElementById('error-box');
+            if (validationErrors.length > 0) {
+                errorBox.style.display = 'block';
+                errorBox.innerHTML = "<b>无法生成报表，发现以下错误：</b><br>" + validationErrors.join("<br>");
+                document.getElementById('result-section').style.display = 'none';
+                return;
+            } else {
+                errorBox.style.display = 'none';
+            }
+
+            if (Object.keys(parsedStores).length === 0) {
+                 errorBox.style.display = 'block';
+                 errorBox.innerText = "请输入至少一个店铺的数据。";
+                 return;
+            }
+
+            // 5. Construct Output
+            const orderedNames = ["和谐店", "海乐店", "南亚店", "星耀店"];
+            let outputParts = [];
+
+            orderedNames.forEach(name => {
+                if (parsedStores[name]) {
+                    outputParts.push(parsedStores[name].trim());
+                }
+            });
+
+            const fullBody = outputParts.join("\n\n");
+            // Fixed to 2 decimal places
+            const fullReport = fullBody + "\n" + `四店合计：${totalReceived.toFixed(2)}元`;
+
+            // Haile + Xingyao
+            let haileXingyaoParts = [];
+            if (parsedStores["海乐店"]) haileXingyaoParts.push(parsedStores["海乐店"].trim());
+            if (parsedStores["星耀店"]) haileXingyaoParts.push(parsedStores["星耀店"].trim());
+
+            const subBody = haileXingyaoParts.join("\n\n");
+            const subReport = subBody + "\n" + `两店合计：${haileXingyaoReceived.toFixed(2)}元`;
+
+            // Display
+            document.getElementById('result-full').innerText = fullReport;
+            document.getElementById('result-sub').innerText = subReport;
+            document.getElementById('result-section').style.display = 'block';
+            
+            // Scroll to result
+            document.getElementById('result-section').scrollIntoView({behavior: "smooth"});
+        }
+
+        async function copyText(elementId) {
+            const text = document.getElementById(elementId).innerText;
+            try {
+                await navigator.clipboard.writeText(text);
+                const btn = document.querySelector(`button[onclick="copyText('${elementId}')"]`);
+                const originalHTML = btn.innerHTML;
+                btn.innerHTML = "✅ 已复制";
+                setTimeout(() => {
+                    btn.innerHTML = originalHTML;
+                }, 2000);
+            } catch (err) {
+                alert('复制失败，请手动复制');
+            }
+        }
+    </script>
+</body>
+</html>
