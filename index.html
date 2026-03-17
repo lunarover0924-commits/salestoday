@@ -274,6 +274,16 @@
                 rawData[labels[key]] = document.getElementById('text-' + key).value || "";
             });
 
+            // Check all stores have data
+            const errorBox = document.getElementById('error-box');
+            const emptyStores = stores.filter(key => !rawData[labels[key]].trim()).map(key => labels[key]);
+            if (emptyStores.length > 0) {
+                errorBox.style.display = 'block';
+                errorBox.innerHTML = `<b>以下店铺未填写数据：</b><br>${emptyStores.join("、")}`;
+                document.getElementById('result-section').style.display = 'none';
+                return;
+            }
+
             const parsedStores = {};
             const dates = [];
             let totalReceived = 0.0;
@@ -282,7 +292,6 @@
 
             // Processing Loop
             for (const [name, text] of Object.entries(rawData)) {
-                if (!text.trim()) continue; // Skip empty
 
                 // 1. Date Check
                 const date = extractDate(text);
@@ -339,7 +348,7 @@
                 validationErrors.push(`日期不一致: ${uniqueDates.join(", ")}`);
             }
 
-            const errorBox = document.getElementById('error-box');
+
             if (validationErrors.length > 0) {
                 errorBox.style.display = 'block';
                 errorBox.innerHTML = "<b>无法生成报表，发现以下错误：</b><br>" + validationErrors.join("<br>");
@@ -349,11 +358,7 @@
                 errorBox.style.display = 'none';
             }
 
-            if (Object.keys(parsedStores).length === 0) {
-                 errorBox.style.display = 'block';
-                 errorBox.innerText = "请输入至少一个店铺的数据。";
-                 return;
-            }
+
 
             // 5. Construct Output
             const orderedNames = ["和谐店", "海乐店", "南亚店", "星耀店"];
