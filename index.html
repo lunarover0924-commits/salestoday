@@ -145,6 +145,22 @@
             display: none;
         }
 
+        .store-warning {
+            color: var(--error);
+            font-size: 13px;
+            margin-top: 6px;
+            padding: 8px 10px;
+            background: rgba(255, 59, 48, 0.08);
+            border-radius: 8px;
+            display: none;
+            animation: fadeIn 0.2s ease;
+        }
+
+        textarea.mismatch {
+            border-color: var(--error) !important;
+            background-color: #FFF5F5 !important;
+        }
+
         /* Tabs for Store Inputs */
         .tabs {
             display: flex;
@@ -193,16 +209,20 @@
         </div>
 
         <div id="input-harmony" class="input-container active">
-            <textarea id="text-harmony" placeholder="粘贴和谐店数据..."></textarea>
+            <textarea id="text-harmony" placeholder="粘贴和谐店数据..." oninput="checkStoreMismatch('harmony')"></textarea>
+            <div id="warning-harmony" class="store-warning"></div>
         </div>
         <div id="input-haile" class="input-container">
-            <textarea id="text-haile" placeholder="粘贴海乐店数据..."></textarea>
+            <textarea id="text-haile" placeholder="粘贴海乐店数据..." oninput="checkStoreMismatch('haile')"></textarea>
+            <div id="warning-haile" class="store-warning"></div>
         </div>
         <div id="input-nanya" class="input-container">
-            <textarea id="text-nanya" placeholder="粘贴南亚店数据..."></textarea>
+            <textarea id="text-nanya" placeholder="粘贴南亚店数据..." oninput="checkStoreMismatch('nanya')"></textarea>
+            <div id="warning-nanya" class="store-warning"></div>
         </div>
         <div id="input-xingyao" class="input-container">
-            <textarea id="text-xingyao" placeholder="粘贴星耀店数据..."></textarea>
+            <textarea id="text-xingyao" placeholder="粘贴星耀店数据..." oninput="checkStoreMismatch('xingyao')"></textarea>
+            <div id="warning-xingyao" class="store-warning"></div>
         </div>
     </div>
 
@@ -231,6 +251,46 @@
     </div>
 
     <script>
+        // Store name mapping for mismatch detection
+        const storeNameMap = {
+            'harmony': { expected: '和谐', label: '和谐店' },
+            'haile':   { expected: '海乐', label: '海乐店' },
+            'nanya':   { expected: '南亚', label: '南亚店' },
+            'xingyao': { expected: '星耀', label: '星耀店' }
+        };
+        const allStoreNames = ['和谐', '海乐', '南亚', '星耀'];
+
+        function checkStoreMismatch(storeKey) {
+            const textarea = document.getElementById('text-' + storeKey);
+            const warning = document.getElementById('warning-' + storeKey);
+            const text = textarea.value.trim();
+
+            if (!text) {
+                warning.style.display = 'none';
+                textarea.classList.remove('mismatch');
+                return null;
+            }
+
+            const expected = storeNameMap[storeKey].expected;
+            const expectedLabel = storeNameMap[storeKey].label;
+
+            // Find which store names appear in the data
+            const foundStores = allStoreNames.filter(name => text.includes(name));
+
+            // Check if expected store is NOT found, but another store IS found
+            if (foundStores.length > 0 && !foundStores.includes(expected)) {
+                const wrongStores = foundStores.map(s => s + '店').join('、');
+                warning.innerHTML = `⚠️ 当前应填写 <b>${expectedLabel}</b> 的数据，但检测到的是 <b>${wrongStores}</b> 的数据，请检查是否粘贴错误！`;
+                warning.style.display = 'block';
+                textarea.classList.add('mismatch');
+                return wrongStores;
+            } else {
+                warning.style.display = 'none';
+                textarea.classList.remove('mismatch');
+                return null;
+            }
+        }
+
         function switchTab(store) {
             // Update Tabs
             document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -280,6 +340,21 @@
             if (emptyStores.length > 0) {
                 errorBox.style.display = 'block';
                 errorBox.innerHTML = `<b>以下店铺未填写数据：</b><br>${emptyStores.join("、")}`;
+                document.getElementById('result-section').style.display = 'none';
+                return;
+            }
+
+            // Check store name mismatch
+            const mismatchErrors = [];
+            stores.forEach(key => {
+                const result = checkStoreMismatch(key);
+                if (result) {
+                    mismatchErrors.push(`[${labels[key]}] 输入框中检测到的是 ${result} 的数据`);
+                }
+            });
+            if (mismatchErrors.length > 0) {
+                errorBox.style.display = 'block';
+                errorBox.innerHTML = `<b>门店数据不匹配，请检查：</b><br>` + mismatchErrors.join('<br>');
                 document.getElementById('result-section').style.display = 'none';
                 return;
             }
